@@ -8,6 +8,8 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
   products-service:
     build: ./products-service
     image: products-service:1.0
@@ -17,6 +19,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: postgres
     depends_on:
       - database
+    ports:
+      - "8082:8082"
 
 volumes:
   db-data:
