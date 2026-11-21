@@ -1,0 +1,22 @@
+services:
+  database:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    shm_size: 128mb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+  products-service:
+    build: ./products-service
+    image: products-service:1.0
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/products
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+    depends_on:
+      - database
+
+volumes:
+  db-data:
