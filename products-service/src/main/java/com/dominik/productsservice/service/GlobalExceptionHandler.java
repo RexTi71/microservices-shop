@@ -16,7 +16,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ProductNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex){
-        logger.warn(ex.getMessage());
+        logger.warn(ex.toString());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produkt o podanym id nie istnieje");
     }
 }

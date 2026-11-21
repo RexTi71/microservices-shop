@@ -1,4 +1,4 @@
-FROM maven:4.0.0-rc-7-eclipse-temurin-21-resolute as builder
+FROM maven:4.0.0-rc-7-eclipse-temurin-21-resolute AS builder
 WORKDIR /build
 COPY pom.xml .
 COPY src ./src

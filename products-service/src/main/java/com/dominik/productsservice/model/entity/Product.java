@@ -1,4 +1,4 @@
-package com.dominik.productsservice.model;
+package com.dominik.productsservice.model.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;

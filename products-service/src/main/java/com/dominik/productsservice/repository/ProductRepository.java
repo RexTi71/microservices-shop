@@ -1,6 +1,6 @@
 package com.dominik.productsservice.repository;
 
-import com.dominik.productsservice.model.Product;
+import com.dominik.productsservice.model.entity.Product;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.UUID;

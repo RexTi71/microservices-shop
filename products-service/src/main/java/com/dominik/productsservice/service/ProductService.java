@@ -1,8 +1,11 @@
 package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
-import com.dominik.productsservice.model.Product;
+import com.dominik.productsservice.model.dto.ProductResponse;
+import com.dominik.productsservice.model.entity.Product;
 import com.dominik.productsservice.repository.ProductRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,10 +19,14 @@ public class ProductService {
         this.repository = repository;
     }
 
-    public List<Product> getProducts(){
-        return repository.findAll();
+    public Page<ProductResponse> getProducts(int pageNumber, int pageSize){
+        PageRequest pageRequest = PageRequest.of(pageNumber,pageSize);
+        Page<ProductResponse> productResponse = repository.findAll(pageRequest)
+                .map(ProductResponse::from);
+        return productResponse;
     }
-    public Product getProductById(UUID id){
-        return repository.findById(id).orElseThrow(() -> new ProductNotFoundException(id));
+    public ProductResponse getProductById(UUID id){
+        return repository.findById(id).map(ProductResponse::from)
+                .orElseThrow(() -> new ProductNotFoundException(id));
     }
 }
