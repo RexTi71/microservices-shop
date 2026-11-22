@@ -32,7 +32,7 @@ public class ProductController {
     public ResponseEntity<ProductResponse> getProductById(@PathVariable(name = "id") UUID id){
         return ResponseEntity.ok(service.getProductById(id));
     }
-    @PostMapping("/")
+    @PostMapping
     public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody CreateProductRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addProduct(request));
     }
