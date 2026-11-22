@@ -22,7 +22,7 @@ public class ProductController {
         this.service = service;
     }
 
-    @GetMapping("/")
+    @GetMapping
     public ResponseEntity<Page<ProductResponse>> getProducts(@ParameterObject ProductSort productSort,
                                                              @RequestParam(name = "page_number", required = false, defaultValue = "0") int pageNumber,
                                                              @RequestParam(name = "page_size", required = false, defaultValue = "5")int pageSize){
