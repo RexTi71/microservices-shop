@@ -1,22 +1,43 @@
 package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
+import jakarta.xml.bind.ValidationException;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @RestControllerAdvice
-public class GlobalExceptionHandler {
+public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @Override
+    protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(
+            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request){
+        Map<String, String> errors = new HashMap<>();
+        ex.getBindingResult().getFieldErrors()
+                        .forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
+
+        String details = String.join("; ", errors.values());
+        ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, details);
+        pd.setTitle("Validation error");
+        pd.setProperty("errors", errors);
+        logger.warn("Validation failed: {}", errors);
+        return ResponseEntity.badRequest().body(pd);
+    }
     @ExceptionHandler(ProductNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex){
         logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Produkt o podanym id nie istnieje");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product with given id does not exist");
     }
 }

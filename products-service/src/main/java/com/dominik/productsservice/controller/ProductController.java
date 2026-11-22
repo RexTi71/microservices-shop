@@ -1,8 +1,13 @@
 package com.dominik.productsservice.controller;
 
+import com.dominik.productsservice.model.dto.CreateProductRequest;
+import com.dominik.productsservice.model.dto.ProductSort;
 import com.dominik.productsservice.model.dto.ProductResponse;
 import com.dominik.productsservice.service.ProductService;
+import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,13 +23,22 @@ public class ProductController {
     }
 
     @GetMapping("/")
-    public ResponseEntity<Page<ProductResponse>> getProducts(
-            @RequestParam(name = "page_number", required = false, defaultValue = "0") int pageNumber,
-            @RequestParam(name = "page_size", required = false, defaultValue = "5")int pageSize){
-        return ResponseEntity.ok(service.getProducts(pageNumber, pageSize));
+    public ResponseEntity<Page<ProductResponse>> getProducts(@ParameterObject ProductSort productSort,
+                                                             @RequestParam(name = "page_number", required = false, defaultValue = "0") int pageNumber,
+                                                             @RequestParam(name = "page_size", required = false, defaultValue = "5")int pageSize){
+        return ResponseEntity.ok(service.getProducts(pageNumber, pageSize, productSort));
     }
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable(name = "id") UUID id){
         return ResponseEntity.ok(service.getProductById(id));
+    }
+    @PostMapping("/")
+    public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody CreateProductRequest request){
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addProduct(request));
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteProductById(@PathVariable(name = "id") UUID id){
+        service.deleteProductById(id);
+        return ResponseEntity.status(HttpStatus.ACCEPTED).body("Deleted product");
     }
 }
