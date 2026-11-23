@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -49,7 +50,15 @@ public class ProductService {
         Product product = ProductRequest.from(request);
         return ProductResponse.from(repository.save(product));
     }
+    public List<ProductResponse> addProducts(List<ProductRequest> requests){
+        List<Product> newProducts = requests.stream()
+                .map(ProductRequest::from)
+                .toList();
 
+        return repository.saveAll(newProducts).stream()
+                .map(ProductResponse::from)
+                .toList();
+    }
     public void deleteProductById(UUID id){
         repository.deleteById(id);
     }

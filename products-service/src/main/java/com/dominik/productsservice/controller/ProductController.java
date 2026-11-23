@@ -12,6 +12,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -36,6 +37,10 @@ public class ProductController {
     @PostMapping
     public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody ProductRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addProduct(request));
+    }
+    @PostMapping("/batch")
+    public ResponseEntity<List<ProductResponse>> addProducts(@Valid @RequestBody List<ProductRequest> requests){
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addProducts(requests));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProductById(@PathVariable(name = "id") UUID id){
