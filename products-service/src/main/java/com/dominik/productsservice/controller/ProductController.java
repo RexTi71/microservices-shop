@@ -1,8 +1,9 @@
 package com.dominik.productsservice.controller;
 
-import com.dominik.productsservice.model.dto.CreateProductRequest;
+import com.dominik.productsservice.model.dto.ProductRequest;
 import com.dominik.productsservice.model.dto.ProductSort;
 import com.dominik.productsservice.model.dto.ProductResponse;
+import com.dominik.productsservice.model.dto.UpdateProductRequest;
 import com.dominik.productsservice.service.ProductService;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
@@ -33,12 +34,22 @@ public class ProductController {
         return ResponseEntity.ok(service.getProductById(id));
     }
     @PostMapping
-    public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody CreateProductRequest request){
+    public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody ProductRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addProduct(request));
     }
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteProductById(@PathVariable(name = "id") UUID id){
         service.deleteProductById(id);
-        return ResponseEntity.status(HttpStatus.ACCEPTED).body("Deleted product");
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).body("Deleted product");
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductResponse> putProductById(@PathVariable("id") UUID id,
+                                           @Valid @RequestBody ProductRequest request){
+        return ResponseEntity.ok(service.putProductById(id, request));
+    }
+    @PatchMapping("/{id}")
+    public ResponseEntity<ProductResponse> patchProductById(@PathVariable("id") UUID id,
+                                                            @Valid @RequestBody UpdateProductRequest request){
+        return ResponseEntity.ok(service.patchProductById(id, request));
     }
 }

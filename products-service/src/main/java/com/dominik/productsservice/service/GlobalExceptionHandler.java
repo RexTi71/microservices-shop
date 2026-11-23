@@ -40,4 +40,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         logger.warn(ex.toString());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product with given id does not exist");
     }
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex){
+        logger.warn(ex.toString());
+        return ResponseEntity.badRequest().body(ex.getMessage());
+    }
+    @ExceptionHandler(Exception.class)
+    @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
+    public ResponseEntity<String> handleOtherExceptions(Exception ex){
+        logger.warn(ex.toString());
+        return ResponseEntity.internalServerError().body("Server has encountered error");
+    }
 }

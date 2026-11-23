@@ -1,7 +1,7 @@
 package com.dominik.productsservice.controller;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
-import com.dominik.productsservice.model.dto.CreateProductRequest;
+import com.dominik.productsservice.model.dto.ProductRequest;
 import com.dominik.productsservice.model.dto.ProductResponse;
 import com.dominik.productsservice.model.dto.ProductSort;
 import com.dominik.productsservice.service.ProductService;
@@ -127,7 +127,7 @@ public class ProductControllerIntegrationTests {
     }
     @Test
     public void addProduct_WithValidCreateProductRequest_ReturnProductResponse() throws Exception{
-        CreateProductRequest request = new CreateProductRequest("Water", BigDecimal.TWO);
+        ProductRequest request = new ProductRequest("Water", BigDecimal.TWO);
         Mockito.when(productService.addProduct(request))
                 .thenReturn(new ProductResponse(UUID.randomUUID(),
                                                 request.name(),
@@ -142,7 +142,7 @@ public class ProductControllerIntegrationTests {
     }
     @Test
     void addProduct_withValidRequest_returnsCreatedAndBody() throws Exception {
-        CreateProductRequest request = new CreateProductRequest("Water", BigDecimal.TWO);
+        ProductRequest request = new ProductRequest("Water", BigDecimal.TWO);
         when(productService.addProduct(request))
                 .thenReturn(new ProductResponse(UUID.randomUUID(), "Water", BigDecimal.TWO));
 

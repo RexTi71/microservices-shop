@@ -1,9 +1,10 @@
 package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
-import com.dominik.productsservice.model.dto.CreateProductRequest;
+import com.dominik.productsservice.model.dto.ProductRequest;
 import com.dominik.productsservice.model.dto.ProductSort;
 import com.dominik.productsservice.model.dto.ProductResponse;
+import com.dominik.productsservice.model.dto.UpdateProductRequest;
 import com.dominik.productsservice.model.entity.Product;
 import com.dominik.productsservice.repository.ProductRepository;
 import org.springframework.data.domain.Page;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -43,12 +45,40 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
-    public ProductResponse addProduct(CreateProductRequest request){
-        Product product = CreateProductRequest.from(request);
+    public ProductResponse addProduct(ProductRequest request){
+        Product product = ProductRequest.from(request);
         return ProductResponse.from(repository.save(product));
     }
 
     public void deleteProductById(UUID id){
         repository.deleteById(id);
+    }
+    @Transactional
+    public ProductResponse putProductById(UUID id, ProductRequest request){
+        Product oldProduct = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        oldProduct.setName(request.name());
+        oldProduct.setPrice(request.price());
+
+        return ProductResponse.from(oldProduct);
+    }
+    @Transactional
+    public ProductResponse patchProductById(UUID id, UpdateProductRequest request){
+        Product oldProduct = repository.findById(id)
+                .orElseThrow(() -> new ProductNotFoundException(id));
+
+        if(request.name() == null && request.price() == null){
+            throw new IllegalArgumentException("Fields cannot be null");
+        }
+        if(request.name() != null){
+            oldProduct.setName(request.name());
+        }
+        if(request.price() != null){
+            oldProduct.setPrice(request.price());
+        }
+
+        return ProductResponse.from(oldProduct);
+
     }
 }
