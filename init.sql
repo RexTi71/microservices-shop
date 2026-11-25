@@ -1,1 +1,2 @@
 CREATE DATABASE products;
+CREATE DATABASE orders;
