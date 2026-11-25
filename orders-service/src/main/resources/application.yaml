@@ -6,3 +6,4 @@ spring:
       ddl-auto: update
 server:
   port: 8083
+products-url: "http://products-service:8082/products"
