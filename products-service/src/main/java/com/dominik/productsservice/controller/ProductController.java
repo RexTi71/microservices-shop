@@ -6,6 +6,8 @@ import com.dominik.productsservice.model.dto.ProductResponse;
 import com.dominik.productsservice.model.dto.UpdateProductRequest;
 import com.dominik.productsservice.service.ProductService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.Size;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,11 @@ public class ProductController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable(name = "id") UUID id){
         return ResponseEntity.ok(service.getProductById(id));
+    }
+    @GetMapping("/")
+    public ResponseEntity<List<ProductResponse>> getProductsByIds(
+            @RequestParam(name = "ids") @NotEmpty @Size(max = 50, message = "Maximum amount of ids in one query is 50") List<UUID> ids){
+        return ResponseEntity.ok(service.getProductsByIds(ids));
     }
     @PostMapping
     public ResponseEntity<ProductResponse> addProduct(@Valid @RequestBody ProductRequest request){

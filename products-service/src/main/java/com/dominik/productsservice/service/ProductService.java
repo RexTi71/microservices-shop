@@ -46,6 +46,12 @@ public class ProductService {
                 .orElseThrow(() -> new ProductNotFoundException(id));
     }
 
+    public List<ProductResponse> getProductsByIds(List<UUID> ids){
+        return repository.findAllById(ids).stream()
+                .map(ProductResponse::from)
+                .toList();
+    }
+
     public ProductResponse addProduct(ProductRequest request){
         Product product = ProductRequest.from(request);
         return ProductResponse.from(repository.save(product));
