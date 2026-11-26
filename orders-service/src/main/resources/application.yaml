@@ -6,8 +6,8 @@ spring:
       ddl-auto: update
   http:
     clients:
-      connect-timeout: 5s
-      read-timeout: 5s
+      read-timeout: 750ms
+      connect-timeout: 750ms
 server:
   port: 8083
 products-url: "http://products-service:8082/products"
