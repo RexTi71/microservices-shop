@@ -3,11 +3,9 @@ package com.dominik.ordersservice.controller;
 import com.dominik.ordersservice.model.dto.ProductResponse;
 import com.dominik.ordersservice.service.ProductClient;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -21,5 +19,9 @@ public class OrdersController {
     @GetMapping("/{id}")
     public ResponseEntity<ProductResponse> getProductById(@PathVariable("id")UUID id){
         return ResponseEntity.ok(productClient.getProductById(id));
+    }
+    @GetMapping
+    public ResponseEntity<List<ProductResponse>> getProductsById(@RequestParam List<UUID> ids){
+        return ResponseEntity.ok(productClient.getProductsByIds(ids));
     }
 }

@@ -8,9 +8,13 @@ import java.util.UUID;
 public record ProductResponse(
         UUID id,
         String name,
-        BigDecimal price
+        BigDecimal price,
+        Integer quantity
 ) {
     public static ProductResponse from(Product product) {
-        return new ProductResponse(product.getProductId(), product.getName(), product.getPrice());
+        return new ProductResponse(product.getProductId(),
+                product.getName(),
+                product.getPrice(),
+                product.getQuantity());
     }
 }

@@ -92,6 +92,9 @@ public class ProductService {
         if(request.price() != null){
             oldProduct.setPrice(request.price());
         }
+        if(request.quantity() != null){
+            oldProduct.setQuantity(request.quantity());
+        }
 
         return ProductResponse.from(oldProduct);
 

@@ -22,4 +22,6 @@ public class Product {
     private String name;
     @Column(nullable = false)
     private BigDecimal price;
+    @Column(nullable = false)
+    private Integer quantity;
 }

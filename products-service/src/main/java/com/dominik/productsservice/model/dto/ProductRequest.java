@@ -12,11 +12,15 @@ public record ProductRequest(
         String name,
         @NotNull
         @Positive(message = "Price field must be a positive value")
-        BigDecimal price) {
+        BigDecimal price,
+        @NotNull
+        @Positive(message = "Quantity field must be a positive value")
+        Integer quantity) {
         public static Product from(ProductRequest request){
                 Product product = new Product();
                 product.setName(request.name());
                 product.setPrice(request.price());
+                product.setQuantity(request.quantity());
                 return product;
         }
 }
