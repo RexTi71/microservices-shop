@@ -1,6 +1,9 @@
 package com.dominik.ordersservice.model.dto;
 
-public record OrderCreateRequest(
+import java.util.UUID;
 
+public record OrderCreateRequest(
+    UUID productId,
+    Integer quantity
 ) {
 }

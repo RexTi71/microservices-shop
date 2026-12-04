@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository;
 import java.util.UUID;
 
 @Repository
-public interface RepositoryOrderItem extends JpaRepository<OrderItem, UUID> {
+public interface OrderItemsRepository extends JpaRepository<OrderItem, UUID> {
 }

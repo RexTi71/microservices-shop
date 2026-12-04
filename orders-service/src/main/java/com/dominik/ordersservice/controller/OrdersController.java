@@ -1,7 +1,11 @@
 package com.dominik.ordersservice.controller;
 
+import com.dominik.ordersservice.model.dto.OrderCreateRequest;
+import com.dominik.ordersservice.model.dto.OrderResponse;
 import com.dominik.ordersservice.model.dto.ProductResponse;
+import com.dominik.ordersservice.service.OrdersService;
 import com.dominik.ordersservice.service.ProductClient;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -12,16 +16,13 @@ import java.util.UUID;
 @RequestMapping("/orders")
 public class OrdersController {
 
-    private final ProductClient productClient;
-    public OrdersController(ProductClient productClient){
-        this.productClient = productClient;
+    private final OrdersService service;
+    public OrdersController(OrdersService service){
+        this.service = service;
     }
-    @GetMapping("/{id}")
-    public ResponseEntity<ProductResponse> getProductById(@PathVariable("id")UUID id){
-        return ResponseEntity.ok(productClient.getProductById(id));
-    }
-    @GetMapping
-    public ResponseEntity<List<ProductResponse>> getProductsById(@RequestParam List<UUID> ids){
-        return ResponseEntity.ok(productClient.getProductsByIds(ids));
+
+    @PostMapping
+    public ResponseEntity<OrderResponse> addOrder(@RequestBody List<OrderCreateRequest> requests){
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addOrder(requests));
     }
 }

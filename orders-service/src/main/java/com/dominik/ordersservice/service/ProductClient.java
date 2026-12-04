@@ -17,7 +17,6 @@ public class ProductClient {
     }
 
     public ProductResponse getProductById(UUID id){
-
     return restClient.get()
             .uri("/{id}", id)
             .retrieve()

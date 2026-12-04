@@ -1,0 +1,74 @@
+package com.dominik.ordersservice.service;
+
+import com.dominik.ordersservice.model.OrderStatus;
+import com.dominik.ordersservice.model.dto.OrderCreateRequest;
+import com.dominik.ordersservice.model.dto.OrderResponse;
+import com.dominik.ordersservice.model.dto.ProductResponse;
+import com.dominik.ordersservice.model.entity.Order;
+import com.dominik.ordersservice.model.entity.OrderItem;
+import com.dominik.ordersservice.repository.OrderItemsRepository;
+import com.dominik.ordersservice.repository.OrdersRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
+
+@Service
+public class OrdersService {
+
+    private final OrdersRepository ordersRepository;
+    private final ProductClient productClient;
+
+    public OrdersService(OrdersRepository ordersRepository,
+                         ProductClient productClient){
+        this.ordersRepository = ordersRepository;
+        this.productClient = productClient;
+    }
+
+    @Transactional
+    public OrderResponse addOrder(List<OrderCreateRequest> requests){
+        Map<UUID, Integer> requestQuantity = mergeQuantities(requests);
+
+        List<ProductResponse> products = productClient.getProductsByIds(requests.stream()
+                .map(OrderCreateRequest::productId)
+                .toList());
+
+        Order order = buildOrder(products, requestQuantity);
+
+        Order createdOrder = ordersRepository.save(order);
+        return new OrderResponse(createdOrder.getId(),
+                createdOrder.getStatus(),
+                createdOrder.getItems());
+    }
+
+    private Map<UUID, Integer> mergeQuantities(List<OrderCreateRequest> requests){
+        return requests.stream()
+                .collect(Collectors.toMap(
+                        OrderCreateRequest::productId,
+                        OrderCreateRequest::quantity,
+                        Integer::sum
+        ));
+    }
+
+    private Order buildOrder(List<ProductResponse> products,
+                             Map<UUID, Integer> requestQuantity){
+
+        Order order = new Order();
+        order.setStatus(OrderStatus.NEW);
+
+        List<OrderItem> items = products.stream()
+                .map(p -> OrderItem.builder()
+                        .orders(order)
+                        .productId(p.id())
+                        .unitPrice(p.price())
+                        .quantity(requestQuantity.get(p.id()))
+                        .build()
+                ).toList();
+
+        order.setItems(items);
+        return order;
+    }
+}

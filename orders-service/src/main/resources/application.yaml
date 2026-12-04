@@ -8,6 +8,10 @@ spring:
     clients:
       read-timeout: 750ms
       connect-timeout: 750ms
+  datasource:
+    url: "jdbc:postgresql://localhost:5433/products"
+    username: "postgres"
+    password: "postgres"
 server:
   port: 8083
 products-url: "http://products-service:8082/api/products"
