@@ -78,7 +78,7 @@ public class ProductService {
 
         return ProductResponse.from(oldProduct);
     }
-
+    @Transactional
     public void reserveProducts(List<ReserveProductRequest> requests){
         requests.forEach(req -> {
            int updatedRows = repository.reserveProducts(req.productId(), req.quantity());

@@ -1,10 +1,11 @@
 package com.dominik.ordersservice.exception;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-public class ProductNotFoundException extends RuntimeException{
+public class ProductNotFoundException extends NoSuchElementException {
     public ProductNotFoundException(String message){
         super(message);
     }

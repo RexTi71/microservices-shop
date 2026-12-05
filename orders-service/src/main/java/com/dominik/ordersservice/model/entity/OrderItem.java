@@ -21,6 +21,7 @@ public class OrderItem {
     @JoinColumn(name = "order_id")
     private Order orders;
     private UUID productId;
+    private String name;
     private Integer quantity;
     private BigDecimal unitPrice;
 }

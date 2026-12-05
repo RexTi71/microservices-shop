@@ -50,7 +50,7 @@ public class ProductClient {
                 }))
                 .onStatus(status -> status.value() == 409 ,(request, response) -> {
                     throw new ProductReservationException(new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8));
-                });
+                }).toBodilessEntity();
 
     }
 }

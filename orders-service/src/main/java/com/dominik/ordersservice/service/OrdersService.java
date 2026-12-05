@@ -1,33 +1,38 @@
 package com.dominik.ordersservice.service;
 
+import com.dominik.ordersservice.exception.OrderNotFoundException;
 import com.dominik.ordersservice.model.OrderStatus;
 import com.dominik.ordersservice.model.dto.OrderCreateRequest;
 import com.dominik.ordersservice.model.dto.OrderResponse;
 import com.dominik.ordersservice.model.dto.ProductResponse;
 import com.dominik.ordersservice.model.entity.Order;
 import com.dominik.ordersservice.model.entity.OrderItem;
-import com.dominik.ordersservice.repository.OrderItemsRepository;
 import com.dominik.ordersservice.repository.OrdersRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class OrdersService {
 
-    private final OrdersRepository ordersRepository;
+    private final OrdersRepository repository;
     private final ProductClient productClient;
 
-    public OrdersService(OrdersRepository ordersRepository,
+    public OrdersService(OrdersRepository repository,
                          ProductClient productClient){
-        this.ordersRepository = ordersRepository;
+        this.repository = repository;
         this.productClient = productClient;
     }
 
+    public OrderResponse getOrderById(UUID id){
+        return OrderResponse.from(repository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id)));
+    }
     @Transactional
     public OrderResponse addOrder(List<OrderCreateRequest> requests){
         Map<UUID, Integer> requestQuantity = mergeQuantities(requests);
@@ -39,10 +44,8 @@ public class OrdersService {
         productClient.reserveProducts(requests);
 
         Order order = buildOrder(products, requestQuantity);
-        Order createdOrder = ordersRepository.save(order);
-        return new OrderResponse(createdOrder.getId(),
-                createdOrder.getStatus(),
-                createdOrder.getItems());
+        Order createdOrder = repository.save(order);
+        return OrderResponse.from(createdOrder);
     }
 
     private Map<UUID, Integer> mergeQuantities(List<OrderCreateRequest> requests){
@@ -53,9 +56,7 @@ public class OrdersService {
                         Integer::sum
         ));
     }
-    private void reserve(){
 
-    }
     private Order buildOrder(List<ProductResponse> products,
                              Map<UUID, Integer> requestQuantity){
 
@@ -66,6 +67,7 @@ public class OrdersService {
                 .map(p -> OrderItem.builder()
                         .orders(order)
                         .productId(p.id())
+                        .name(p.name())
                         .unitPrice(p.price())
                         .quantity(requestQuantity.get(p.id()))
                         .build()
