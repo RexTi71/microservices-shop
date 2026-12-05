@@ -2,18 +2,15 @@ package com.dominik.ordersservice.controller;
 
 import com.dominik.ordersservice.model.dto.OrderCreateRequest;
 import com.dominik.ordersservice.model.dto.OrderResponse;
-import com.dominik.ordersservice.model.dto.ProductResponse;
 import com.dominik.ordersservice.service.OrdersService;
-import com.dominik.ordersservice.service.ProductClient;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
-@RequestMapping("/orders")
+@RequestMapping("/api/orders")
 public class OrdersController {
 
     private final OrdersService service;

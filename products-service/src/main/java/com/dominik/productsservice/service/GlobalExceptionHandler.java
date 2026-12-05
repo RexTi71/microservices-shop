@@ -1,6 +1,7 @@
 package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
+import com.dominik.productsservice.exception.ProductStockException;
 import jakarta.xml.bind.ValidationException;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -39,6 +40,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex){
         logger.warn(ex.toString());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product with given id does not exist");
+    }
+    @ExceptionHandler(ProductStockException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseEntity<String> handleProductStock(ProductStockException ex){
+        logger.warn(ex.toString());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body("There is not enough products with given id");
     }
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)

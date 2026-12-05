@@ -5,6 +5,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class ProductNotFoundException extends RuntimeException{
+    public ProductNotFoundException(String message){
+        super(message);
+    }
     public ProductNotFoundException(UUID id){
         super("Product with given id: " + id + " doesn't exist.");
     }

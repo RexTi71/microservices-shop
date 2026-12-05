@@ -1,10 +1,8 @@
 package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
-import com.dominik.productsservice.model.dto.ProductRequest;
-import com.dominik.productsservice.model.dto.ProductSort;
-import com.dominik.productsservice.model.dto.ProductResponse;
-import com.dominik.productsservice.model.dto.UpdateProductRequest;
+import com.dominik.productsservice.exception.ProductStockException;
+import com.dominik.productsservice.model.dto.*;
 import com.dominik.productsservice.model.entity.Product;
 import com.dominik.productsservice.repository.ProductRepository;
 import org.springframework.data.domain.Page;
@@ -56,6 +54,7 @@ public class ProductService {
         Product product = ProductRequest.from(request);
         return ProductResponse.from(repository.save(product));
     }
+
     public List<ProductResponse> addProducts(List<ProductRequest> requests){
         List<Product> newProducts = requests.stream()
                 .map(ProductRequest::from)
@@ -65,6 +64,7 @@ public class ProductService {
                 .map(ProductResponse::from)
                 .toList();
     }
+
     public void deleteProductById(UUID id){
         repository.deleteById(id);
     }
@@ -78,6 +78,24 @@ public class ProductService {
 
         return ProductResponse.from(oldProduct);
     }
+
+    public void reserveProducts(List<ReserveProductRequest> requests){
+        requests.forEach(req -> {
+           int updatedRows = repository.reserveProducts(req.productId(), req.quantity());
+            handleUpdateResult(updatedRows, req);
+        });
+    }
+
+    private void handleUpdateResult(int updatedRows, ReserveProductRequest request){
+        UUID productId = request.productId();
+        if(updatedRows == 0){
+            if(repository.findById(productId).isEmpty()){
+                throw new ProductNotFoundException(productId);
+            }
+            throw new ProductStockException(productId);
+        }
+    }
+
     @Transactional
     public ProductResponse patchProductById(UUID id, UpdateProductRequest request){
         Product oldProduct = repository.findById(id)

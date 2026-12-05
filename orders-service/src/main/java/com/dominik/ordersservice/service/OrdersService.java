@@ -36,8 +36,9 @@ public class OrdersService {
                 .map(OrderCreateRequest::productId)
                 .toList());
 
-        Order order = buildOrder(products, requestQuantity);
+        productClient.reserveProducts(requests);
 
+        Order order = buildOrder(products, requestQuantity);
         Order createdOrder = ordersRepository.save(order);
         return new OrderResponse(createdOrder.getId(),
                 createdOrder.getStatus(),
@@ -52,7 +53,9 @@ public class OrdersService {
                         Integer::sum
         ));
     }
+    private void reserve(){
 
+    }
     private Order buildOrder(List<ProductResponse> products,
                              Map<UUID, Integer> requestQuantity){
 

@@ -1,9 +1,6 @@
 package com.dominik.productsservice.controller;
 
-import com.dominik.productsservice.model.dto.ProductRequest;
-import com.dominik.productsservice.model.dto.ProductSort;
-import com.dominik.productsservice.model.dto.ProductResponse;
-import com.dominik.productsservice.model.dto.UpdateProductRequest;
+import com.dominik.productsservice.model.dto.*;
 import com.dominik.productsservice.service.ProductService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
@@ -64,10 +61,14 @@ public class ProductController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductResponse> putProductById(@PathVariable("id") UUID id,
-                                           @Valid @RequestBody ProductRequest request){
+                                                          @Valid @RequestBody ProductRequest request){
         return ResponseEntity.ok(service.putProductById(id, request));
     }
-
+    @PatchMapping("/reserve")
+    public ResponseEntity<Void> reserveProducts(@RequestBody List<ReserveProductRequest> requests){
+        service.reserveProducts(requests);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
     @PatchMapping("/{id}")
     public ResponseEntity<ProductResponse> patchProductById(@PathVariable("id") UUID id,
                                                             @Valid @RequestBody UpdateProductRequest request){
