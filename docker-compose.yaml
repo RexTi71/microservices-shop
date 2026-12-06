@@ -8,8 +8,17 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+  gateway-service:
+    build: ./gateway-service
+    image: gateway-service:1.0
+    environment:
+      ORDERS_SERVICE_URL: http://orders-service:8083
+      PRODUCTS_SERVICE_URL: http://products-service:8082
     ports:
-      - "5433:5432"
+      - "8080:8080"
+    depends_on:
+      - orders-service
+      - products-service
   products-service:
     build: ./products-service
     image: products-service:1.0
@@ -17,10 +26,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/products
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      GATEWAY_URL: http://localhost:8080
     depends_on:
       - database
-    ports:
-      - "8082:8082"
   orders-service:
     build: ./orders-service
     image: orders-service:1.0
@@ -28,9 +36,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/orders
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      PRODUCTS_SERVICE_URL: http://products-service:8082/api/products
+      GATEWAY_URL: http://localhost:8080
     depends_on:
       - database
-    ports:
-      - "8083:8083"
+      - products-service
 volumes:
   db-data:

@@ -8,7 +8,7 @@ import org.springframework.web.client.RestClient;
 @Configuration
 public class RestClientConfig {
 
-    @Value("${products-url}")
+    @Value("${products.url}")
     private String productsUrl;
 
     @Bean

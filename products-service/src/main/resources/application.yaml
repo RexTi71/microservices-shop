@@ -6,3 +6,8 @@ spring:
       ddl-auto: update
 server:
   port: 8082
+springdoc:
+  api-docs:
+    path: /api/products/docs
+app:
+  public-url: ${GATEWAY_URL:http://localhost:8080}

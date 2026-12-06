@@ -8,11 +8,12 @@ spring:
     clients:
       read-timeout: 750ms
       connect-timeout: 750ms
-  datasource:
-    url: "jdbc:postgresql://localhost:5433/products"
-    username: "postgres"
-    password: "postgres"
 server:
   port: 8083
-#products-url: "http://products-service:8082/api/products"
-products-url: "http://localhost:8082/api/products"
+products:
+  url: ${PRODUCTS_SERVICE_URL:http://localhost:8082/api/products}
+springdoc:
+  api-docs:
+    path: /api/orders/docs
+app:
+  public-url: ${GATEWAY_URL:http://localhost:8080}
