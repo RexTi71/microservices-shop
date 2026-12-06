@@ -1,6 +1,7 @@
 package com.dominik.ordersservice.service;
 
 
+import com.dominik.ordersservice.exception.OrderCancelationException;
 import com.dominik.ordersservice.exception.ProductReservationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +32,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleElementNotFound(NoSuchElementException ex){
         logger.warn(ex.toString());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderCancelationException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseEntity<String> handleOrderCancel(OrderCancelationException ex){
+        logger.warn(ex.toString());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)

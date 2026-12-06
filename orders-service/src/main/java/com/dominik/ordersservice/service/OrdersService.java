@@ -1,5 +1,6 @@
 package com.dominik.ordersservice.service;
 
+import com.dominik.ordersservice.exception.OrderCancelationException;
 import com.dominik.ordersservice.exception.OrderNotFoundException;
 import com.dominik.ordersservice.model.OrderStatus;
 import com.dominik.ordersservice.model.dto.OrderCreateRequest;
@@ -56,16 +57,25 @@ public class OrdersService {
         Order createdOrder = repository.save(order);
         return OrderResponse.from(createdOrder);
     }
+
+    @Transactional
     public String cancelOrder(UUID id){
-        //1.Zdobyc order z tym id
+
         Order order = repository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id));
-        //2.Zdobyc z orderu wszystkie produktyId
-        List<OrderItem> items = order.getItems();
-        //3.Wyslac zadanie dodania z powrotem produktów
 
-        //4.ustawic status orderu na Cancel
-        return "";
+        if(order.getStatus() == OrderStatus.CANCELLED){
+            throw new OrderCancelationException("Order cannot be canceled twice");
+        }
+
+        List<OrderCreateRequest> products = order.getItems().stream()
+                .map(i -> new OrderCreateRequest(i.getProductId(),i.getQuantity()))
+                .toList();
+
+        productClient.releaseProducts(products);
+
+        order.setStatus(OrderStatus.CANCELLED);
+        return "Successfully cancelled order";
     }
     private Map<UUID, Integer> mergeQuantities(List<OrderCreateRequest> requests){
         return requests.stream()
