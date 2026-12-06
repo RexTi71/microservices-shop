@@ -49,7 +49,7 @@ public class ProductController {
     }
 
     @PostMapping("/batch")
-    public ResponseEntity<List<ProductResponse>> addProducts(@Valid @RequestBody List<ProductRequest> requests){
+    public ResponseEntity<List<ProductResponse>> addProducts(@RequestBody List<@Valid ProductRequest> requests){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.addProducts(requests));
     }
 
@@ -65,8 +65,13 @@ public class ProductController {
         return ResponseEntity.ok(service.putProductById(id, request));
     }
     @PatchMapping("/reserve")
-    public ResponseEntity<Void> reserveProducts(@RequestBody List<ReserveProductRequest> requests){
+    public ResponseEntity<Void> reserveProducts(@RequestBody List<@Valid ProductQuantityRequest> requests){
         service.reserveProducts(requests);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
+    @PatchMapping("/release")
+    public ResponseEntity<Void> releaseProducts(@RequestBody List<@Valid ProductQuantityRequest> requests){
+        service.releaseProducts(requests);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
     @PatchMapping("/{id}")

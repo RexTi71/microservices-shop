@@ -1,7 +1,7 @@
 package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductStockException;
-import com.dominik.productsservice.model.dto.ReserveProductRequest;
+import com.dominik.productsservice.model.dto.ProductQuantityRequest;
 import com.dominik.productsservice.model.entity.Product;
 import com.dominik.productsservice.repository.ProductRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,7 +46,7 @@ class ProductServiceTest {
     @Test
     void reserveProducts_whenValidRequest_updatesProductQuantity() {
 
-        List<ReserveProductRequest> requests = List.of(new ReserveProductRequest(productId, 2));
+        List<ProductQuantityRequest> requests = List.of(new ProductQuantityRequest(productId, 2));
 
         service.reserveProducts(requests);
 
@@ -57,7 +57,7 @@ class ProductServiceTest {
     @Test
     void reserveProducts_whenQuantityHigherThanStock_throwsProductStockException(){
 
-        List<ReserveProductRequest> requests = List.of(new ReserveProductRequest(productId, 5));
+        List<ProductQuantityRequest> requests = List.of(new ProductQuantityRequest(productId, 5));
 
 
         assertThrows(ProductStockException.class,

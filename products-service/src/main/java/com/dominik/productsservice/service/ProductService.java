@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.function.BiFunction;
 
 @Service
 public class ProductService {
@@ -78,15 +79,25 @@ public class ProductService {
 
         return ProductResponse.from(oldProduct);
     }
+
     @Transactional
-    public void reserveProducts(List<ReserveProductRequest> requests){
+    public void reserveProducts(List<ProductQuantityRequest> requests){
+        updateStock(requests, repository::reserveProducts);
+    }
+
+    @Transactional
+    public void releaseProducts(List<ProductQuantityRequest> requests){
+        updateStock(requests, repository::releaseProducts);
+    }
+
+    private void updateStock(List<ProductQuantityRequest> requests,
+                             BiFunction<UUID, Integer, Integer> operation){
         requests.forEach(req -> {
-           int updatedRows = repository.reserveProducts(req.productId(), req.quantity());
+            int updatedRows = operation.apply(req.productId(), req.quantity());
             handleUpdateResult(updatedRows, req);
         });
     }
-
-    private void handleUpdateResult(int updatedRows, ReserveProductRequest request){
+    private void handleUpdateResult(int updatedRows, ProductQuantityRequest request){
         UUID productId = request.productId();
         if(updatedRows == 0){
             if(repository.findById(productId).isEmpty()){

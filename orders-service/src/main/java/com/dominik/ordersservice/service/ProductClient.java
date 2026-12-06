@@ -53,4 +53,17 @@ public class ProductClient {
                 }).toBodilessEntity();
 
     }
+    public void releaseProducts(List<OrderCreateRequest> orderRequests){
+        restClient.patch()
+                .uri("/release")
+                .body(orderRequests)
+                .retrieve()
+                .onStatus(status -> status.value() == 404, ((request, response) -> {
+                    throw new ProductNotFoundException(new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8));
+                }))
+                .onStatus(status -> status.value() == 409 ,(request, response) -> {
+                    throw new ProductReservationException(new String(response.getBody().readAllBytes(), StandardCharsets.UTF_8));
+                }).toBodilessEntity();
+
+    }
 }

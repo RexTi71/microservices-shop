@@ -8,6 +8,9 @@ import com.dominik.ordersservice.model.dto.ProductResponse;
 import com.dominik.ordersservice.model.entity.Order;
 import com.dominik.ordersservice.model.entity.OrderItem;
 import com.dominik.ordersservice.repository.OrdersRepository;
+import jakarta.annotation.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,7 +37,11 @@ public class OrdersService {
         return OrderResponse.from(repository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id)));
     }
-
+    public Page<OrderResponse> getOrders(@Nullable OrderStatus status, Pageable pageable){
+        return status == null
+                ? repository.findAll(pageable).map(OrderResponse::from)
+                : repository.findAllByStatus(status, pageable).map(OrderResponse::from);
+    }
     @Transactional
     public OrderResponse addOrder(List<OrderCreateRequest> requests){
         Map<UUID, Integer> requestQuantity = mergeQuantities(requests);
@@ -49,7 +56,17 @@ public class OrdersService {
         Order createdOrder = repository.save(order);
         return OrderResponse.from(createdOrder);
     }
+    public String cancelOrder(UUID id){
+        //1.Zdobyc order z tym id
+        Order order = repository.findById(id)
+                .orElseThrow(() -> new OrderNotFoundException(id));
+        //2.Zdobyc z orderu wszystkie produktyId
+        List<OrderItem> items = order.getItems();
+        //3.Wyslac zadanie dodania z powrotem produktów
 
+        //4.ustawic status orderu na Cancel
+        return "";
+    }
     private Map<UUID, Integer> mergeQuantities(List<OrderCreateRequest> requests){
         return requests.stream()
                 .collect(Collectors.toMap(

@@ -17,4 +17,11 @@ public interface ProductRepository extends JpaRepository<Product, UUID> {
 """)
     int reserveProducts(@Param("productId") UUID productId,
                          @Param("qty") Integer quantity);
+    @Modifying
+    @Query("""
+        UPDATE Product p set p.quantity = p.quantity + :qty
+        where p.productId = :productId
+""")
+    int releaseProducts(@Param("productId") UUID productId,
+                        @Param("qty") Integer quantity);
 }
