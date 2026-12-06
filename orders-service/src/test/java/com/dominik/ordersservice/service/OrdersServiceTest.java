@@ -6,6 +6,7 @@ import com.dominik.ordersservice.model.dto.ProductResponse;
 import com.dominik.ordersservice.model.entity.Order;
 import com.dominik.ordersservice.model.entity.OrderItem;
 import com.dominik.ordersservice.repository.OrdersRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
@@ -33,14 +34,20 @@ class OrdersServiceTest {
     @MockitoBean
     private ProductClient productClient;
 
-    @Test
-    void addOrder_whenValidRequest_savesOrderToDatabase() {
-        UUID waterId = UUID.randomUUID();
-        UUID milkId = UUID.randomUUID();
+    private UUID waterId;
+    private UUID milkId;
+    private List<OrderCreateRequest> createRequests;
+    @BeforeEach
+    public void setUp(){
+        waterId = UUID.randomUUID();
+        milkId = UUID.randomUUID();
 
-        List<OrderCreateRequest> createRequests = List.of(
+        createRequests = List.of(
                 new OrderCreateRequest(waterId, 2),
                 new OrderCreateRequest(milkId, 2));
+    }
+    @Test
+    void addOrder_whenValidRequest_savesOrderToDatabase() {
 
         when(productClient.getProductsByIds(anyList()))
                 .thenReturn(List.of(
@@ -48,8 +55,8 @@ class OrdersServiceTest {
                         new ProductResponse(milkId, "Milk", BigDecimal.valueOf(35),2)
                         ));
 
-        service.addOrder(createRequests);
 
+        service.addOrder(createRequests);
         List<Order> orders = repository.findAll();
         assertEquals(1, orders.size());
 
@@ -62,5 +69,18 @@ class OrdersServiceTest {
                 .findFirst().orElseThrow();
         assertEquals(0, BigDecimal.valueOf(25).compareTo(water.getUnitPrice()));
         assertEquals(2, water.getQuantity());
+    }
+
+    @Test
+    void addOrder_whenValidRequest_calculatesCorrectCost(){
+        when(productClient.getProductsByIds(anyList()))
+                .thenReturn(List.of(
+                        new ProductResponse(waterId, "Water", BigDecimal.valueOf(25),4),
+                        new ProductResponse(milkId, "Milk", BigDecimal.valueOf(35),2)
+                ));
+
+        service.addOrder(createRequests);
+
+        assertEquals(BigDecimal.valueOf(120), repository.findAll().getFirst().getCost());
     }
 }

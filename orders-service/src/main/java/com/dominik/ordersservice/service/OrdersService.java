@@ -11,6 +11,7 @@ import com.dominik.ordersservice.repository.OrdersRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
@@ -33,6 +34,7 @@ public class OrdersService {
         return OrderResponse.from(repository.findById(id)
                 .orElseThrow(() -> new OrderNotFoundException(id)));
     }
+
     @Transactional
     public OrderResponse addOrder(List<OrderCreateRequest> requests){
         Map<UUID, Integer> requestQuantity = mergeQuantities(requests);
@@ -74,6 +76,13 @@ public class OrdersService {
                 ).toList();
 
         order.setItems(items);
+        order.setCost(calculateCost(items));
         return order;
+    }
+
+    private BigDecimal calculateCost(List<OrderItem> items){
+        return items.stream()
+                .map(i -> i.getUnitPrice().multiply(BigDecimal.valueOf(i.getQuantity())))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }
