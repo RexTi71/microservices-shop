@@ -19,6 +19,12 @@ services:
     depends_on:
       - orders-service
       - products-service
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
   products-service:
     build: ./products-service
     image: products-service:1.0
@@ -29,6 +35,12 @@ services:
       GATEWAY_URL: http://localhost:8080
     depends_on:
       - database
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://products-service:8082/actuator/health" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
   orders-service:
     build: ./orders-service
     image: orders-service:1.0
@@ -41,5 +53,11 @@ services:
     depends_on:
       - database
       - products-service
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://orders-service:8083/actuator/health" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
 volumes:
   db-data:
