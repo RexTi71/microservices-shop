@@ -21,7 +21,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final Map<String, Bucket> buckets = new ConcurrentHashMap<>();
 
     @Override
-    protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res,
+    protected void doFilterInternal(HttpServletRequest req,
+                                    HttpServletResponse res,
                                     FilterChain chain) throws ServletException, IOException {
         Bucket bucket = buckets.computeIfAbsent(req.getRemoteAddr(), k ->
                 Bucket.builder()

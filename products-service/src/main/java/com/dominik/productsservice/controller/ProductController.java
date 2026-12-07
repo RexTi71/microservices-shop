@@ -26,7 +26,7 @@ public class ProductController {
     @GetMapping("/all")
     public ResponseEntity<Page<ProductResponse>> getProducts(@ParameterObject ProductSort productSort,
                                                              @RequestParam(name = "page_number", required = false, defaultValue = "0") int pageNumber,
-                                                             @RequestParam(name = "page_size", required = false, defaultValue = "5")int pageSize){
+                                                             @RequestParam(name = "page_size", required = false, defaultValue = "5")int pageSize) {
         return ResponseEntity.ok(service.getProducts(pageNumber, pageSize, productSort));
     }
 
