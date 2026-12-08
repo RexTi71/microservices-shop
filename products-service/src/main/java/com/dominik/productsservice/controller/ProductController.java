@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,10 +25,8 @@ public class ProductController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<Page<ProductResponse>> getProducts(@ParameterObject ProductSort productSort,
-                                                             @RequestParam(name = "page_number", required = false, defaultValue = "0") int pageNumber,
-                                                             @RequestParam(name = "page_size", required = false, defaultValue = "5")int pageSize) {
-        return ResponseEntity.ok(service.getProducts(pageNumber, pageSize, productSort));
+    public ResponseEntity<Page<ProductResponse>> getProducts(@ParameterObject Pageable pageable) {
+        return ResponseEntity.ok(service.getProducts(pageable));
     }
 
     @GetMapping("/{id}")
@@ -64,16 +63,19 @@ public class ProductController {
                                                           @Valid @RequestBody ProductRequest request){
         return ResponseEntity.ok(service.putProductById(id, request));
     }
+
     @PatchMapping("/reserve")
     public ResponseEntity<Void> reserveProducts(@RequestBody List<@Valid ProductQuantityRequest> requests){
         service.reserveProducts(requests);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
+
     @PatchMapping("/release")
     public ResponseEntity<Void> releaseProducts(@RequestBody List<@Valid ProductQuantityRequest> requests){
         service.releaseProducts(requests);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
+
     @PatchMapping("/{id}")
     public ResponseEntity<ProductResponse> patchProductById(@PathVariable("id") UUID id,
                                                             @Valid @RequestBody UpdateProductRequest request){

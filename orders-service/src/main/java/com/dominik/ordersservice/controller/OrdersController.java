@@ -7,6 +7,7 @@ import com.dominik.ordersservice.model.entity.Order;
 import com.dominik.ordersservice.service.OrdersService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -32,7 +33,7 @@ public class OrdersController {
     @GetMapping
     public Page<OrderResponse> getOrders(
             @RequestParam(name = "status", required = false)OrderStatus status,
-            Pageable pageable
+            @ParameterObject Pageable pageable
             ){
         return service.getOrders(status, pageable);
     }

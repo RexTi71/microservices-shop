@@ -24,19 +24,8 @@ public class ProductService {
         this.repository = repository;
     }
 
-    public Page<ProductResponse> getProducts(int pageNumber, int pageSize, ProductSort productSort){
-        Pageable pageRequest;
-
-        if(productSort.direction() != null){
-            Sort sort = productSort.direction().equals("desc")
-                    ? Sort.by(productSort.name()).descending()
-                    : Sort.by(productSort.name()).ascending();
-            pageRequest = PageRequest.of(pageNumber, pageSize, sort);
-        }else{
-            pageRequest = PageRequest.of(pageNumber, pageSize);
-        }
-
-         return repository.findAll(pageRequest)
+    public Page<ProductResponse> getProducts(Pageable pageable){
+         return repository.findAll(pageable)
                 .map(ProductResponse::from);
     }
 
