@@ -25,8 +25,10 @@ public class ProductController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<Page<ProductResponse>> getProducts(@ParameterObject Pageable pageable) {
-        return ResponseEntity.ok(service.getProducts(pageable));
+    public ResponseEntity<Page<ProductResponse>> getProducts(
+            @ParameterObject @ModelAttribute @Valid ProductFilters filters,
+            @ParameterObject Pageable pageable) {
+        return ResponseEntity.ok(service.getProducts(filters, pageable));
     }
 
     @GetMapping("/{id}")

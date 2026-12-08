@@ -6,6 +6,7 @@ import jakarta.xml.bind.ValidationException;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.*;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -40,6 +41,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex){
         logger.warn(ex.toString());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product with given id does not exist");
+    }
+    @ExceptionHandler(PropertyReferenceException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ResponseEntity<String> handlePropertyReference(PropertyReferenceException ex){
+        logger.warn(ex.toString());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
     @ExceptionHandler(ProductStockException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
