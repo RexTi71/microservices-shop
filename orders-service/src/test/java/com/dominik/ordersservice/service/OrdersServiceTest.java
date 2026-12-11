@@ -114,7 +114,7 @@ class OrdersServiceTest {
         assertEquals(OrderStatus.CANCELLED, changedOrder.getStatus());
     }
     @Test
-    void cancelOrder_whenAlreadyCanceled_throwsOrderCancelationException() {
+    void cancelOrder_whenAlreadyCanceled_throwsOrderCancellationException() {
         Order order = new Order();
         order.setStatus(OrderStatus.CANCELLED);
         order.setItems(List.of(

@@ -24,7 +24,7 @@ public class ProductController {
         this.service = service;
     }
 
-    @GetMapping("/all")
+    @GetMapping
     public ResponseEntity<Page<ProductResponse>> getProducts(
             @ParameterObject @ModelAttribute @Valid ProductFilters filters,
             @ParameterObject Pageable pageable) {
@@ -36,7 +36,7 @@ public class ProductController {
         return ResponseEntity.ok(service.getProductById(id));
     }
 
-    @GetMapping
+    @GetMapping("/batch")
     public ResponseEntity<List<ProductResponse>> getProductsByIds(
             @RequestParam(name = "ids")
             @NotEmpty

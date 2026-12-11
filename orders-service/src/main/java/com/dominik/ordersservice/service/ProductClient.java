@@ -34,6 +34,7 @@ public class ProductClient {
     public List<ProductResponse> getProductsByIds(List<UUID> ids){
         return restClient.get()
                 .uri(uriBuilder -> uriBuilder
+                        .path("/batch")
                         .queryParam("ids",ids)
                         .build())
                 .retrieve()
