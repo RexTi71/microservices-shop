@@ -2,6 +2,7 @@ package com.dominik.productsservice.service;
 
 import com.dominik.productsservice.exception.ProductNotFoundException;
 import com.dominik.productsservice.exception.ProductStockException;
+import com.dominik.productsservice.model.dto.ApiError;
 import jakarta.xml.bind.ValidationException;
 import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -24,7 +26,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @Override
     protected @Nullable ResponseEntity<Object> handleMethodArgumentNotValid(
-            MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request){
+            MethodArgumentNotValidException ex, HttpHeaders headers,
+            HttpStatusCode status, WebRequest request){
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getFieldErrors()
                         .forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
@@ -36,34 +39,44 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         logger.warn("Validation failed: {}", errors);
         return ResponseEntity.badRequest().body(pd);
     }
+
     @ExceptionHandler(ProductNotFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Product with given id does not exist");
+    public ApiError handleProductNotFound(ProductNotFoundException ex){
+        return logError(ex, "Product with given id does not exist");
     }
+
     @ExceptionHandler(PropertyReferenceException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ResponseEntity<String> handlePropertyReference(PropertyReferenceException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    public ApiError handlePropertyReference(PropertyReferenceException ex){
+        return logError(ex);
     }
+
     @ExceptionHandler(ProductStockException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ResponseEntity<String> handleProductStock(ProductStockException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body("There is not enough products with given id");
+    public ApiError handleProductStock(ProductStockException ex){
+        return logError(ex, "There is not enough products with given id");
     }
+
     @ExceptionHandler(IllegalArgumentException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.badRequest().body(ex.getMessage());
+    public ApiError handleIllegalArgument(IllegalArgumentException ex){
+        return logError(ex);
     }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ResponseEntity<String> handleOtherExceptions(Exception ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.internalServerError().body("Server has encountered error");
+    public ApiError handleOtherExceptions(Exception ex){
+        return logError(ex, "Server has encountered error");
+    }
+
+    private ApiError logError(Exception ex){
+        logger.warn("Error occured: ", ex);
+        return new ApiError(ex.getMessage(), Instant.now());
+    }
+
+    private ApiError logError(Exception ex, String errorMsg){
+        logger.warn("Error occured: ", ex);
+        return new ApiError(errorMsg, Instant.now());
     }
 }

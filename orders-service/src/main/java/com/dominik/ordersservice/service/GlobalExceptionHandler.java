@@ -3,6 +3,7 @@ package com.dominik.ordersservice.service;
 
 import com.dominik.ordersservice.exception.OrderCancelationException;
 import com.dominik.ordersservice.exception.ProductReservationException;
+import com.dominik.ordersservice.model.dto.ApiError;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
@@ -17,6 +18,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
+import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,21 +31,19 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(NoSuchElementException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ResponseEntity<String> handleElementNotFound(NoSuchElementException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    public ApiError handleElementNotFound(NoSuchElementException ex){
+        return logError(ex);
     }
 
     @ExceptionHandler(OrderCancelationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ResponseEntity<String> handleOrderCancel(OrderCancelationException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    public ApiError handleOrderCancel(OrderCancelationException ex){
+        return logError(ex);
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ResponseEntity<ProblemDetail> handleMethodValidation(HandlerMethodValidationException ex) {
+    public ProblemDetail handleMethodValidation(HandlerMethodValidationException ex) {
         List<String> messages = ex.getParameterValidationResults().stream()
                 .flatMap(r -> r.getResolvableErrors().stream())
                 .map(MessageSourceResolvable::getDefaultMessage)
@@ -52,12 +52,12 @@ public class GlobalExceptionHandler {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, String.join("; ", messages));
         pd.setTitle("Validation error");
         pd.setProperty("errors", messages);
-        return ResponseEntity.badRequest().body(pd);
+        return pd;
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException ex){
+    public ProblemDetail handleValidation(MethodArgumentNotValidException ex){
         Map<String, String> errors = new HashMap<>();
         ex.getBindingResult().getFieldErrors()
                 .forEach(e -> errors.put(e.getField(), e.getDefaultMessage()));
@@ -67,31 +67,40 @@ public class GlobalExceptionHandler {
         pd.setTitle("Validation error");
         pd.setProperty("errors", errors);
         logger.warn("Validation failed: {}", errors);
-        return ResponseEntity.badRequest().body(pd);
+        return pd;
     }
 
     @ExceptionHandler(ProductReservationException.class)
     @ResponseStatus(HttpStatus.CONFLICT)
-    public ResponseEntity<String> handleProductReservationException(ProductReservationException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    public ApiError handleProductReservationException(ProductReservationException ex){
+        return logError(ex);
     }
+
     @ExceptionHandler(RestClientException.class)
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ResponseEntity<String> handleRestClient(RestClientException ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("There was a problem with product reservation, try again in a few minutes");
+    public ApiError handleRestClient(RestClientException ex){
+        return logError(ex, "There was a problem with product reservation, try again in a few minutes");
     }
+
     @ExceptionHandler(ResourceAccessException.class)
     @ResponseStatus(HttpStatus.REQUEST_TIMEOUT)
-    public ResponseEntity<String> handleRequestTimeOut(ResourceAccessException ex){
-        logger.warn("RestClient request timeout: {}",ex.toString());
-        return ResponseEntity.status(HttpStatus.REQUEST_TIMEOUT).body("Request timeout");
+    public ApiError handleRequestTimeOut(ResourceAccessException ex){
+       return logError(ex, "Request timeout");
     }
+
     @ExceptionHandler(Exception.class)
     @ResponseStatus(HttpStatus.INTERNAL_SERVER_ERROR)
-    public ResponseEntity<String> handleRest(Exception ex){
-        logger.warn(ex.toString());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("There is a problem on server side try again later");
+    public ApiError handleRest(Exception ex){
+        return logError(ex, "There is a problem on server side try again later");
+    }
+
+    private ApiError logError(Exception ex){
+        logger.warn("Error occured: ", ex);
+        return new ApiError(ex.getMessage(), Instant.now());
+    }
+
+    private ApiError logError(Exception ex, String errorMsg){
+        logger.warn("Error occured: ", ex);
+        return new ApiError(errorMsg, Instant.now());
     }
 }
